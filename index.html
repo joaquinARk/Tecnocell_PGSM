@@ -243,21 +243,91 @@
       opacity: 0.35;
     }
 
+    /* ── CAROUSEL ── */
+    .carousel-section {
+      position: relative;
+      z-index: 1;
+      padding: 3rem 0 3.5rem;
+      overflow: hidden;
+    }
+    .carousel-section .section-title {
+      text-align: center;
+      margin-bottom: 0.4rem;
+    }
+    .carousel-section .section-sub {
+      text-align: center;
+      margin-bottom: 2rem;
+    }
+    .carousel-wrapper {
+      overflow: hidden;
+      mask-image: linear-gradient(to right, transparent 0%, black 10%, black 90%, transparent 100%);
+      -webkit-mask-image: linear-gradient(to right, transparent 0%, black 10%, black 90%, transparent 100%);
+    }
+    .carousel-track {
+      display: flex;
+      gap: 1.25rem;
+      width: max-content;
+      will-change: transform;
+    }
+    .carousel-item {
+      background: var(--bg2);
+      border: 1px solid rgba(180,79,255,0.2);
+      border-radius: 16px;
+      padding: 1rem;
+      width: 180px;
+      flex-shrink: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 0.5rem;
+      transition: border-color .25s, box-shadow .25s;
+      cursor: default;
+    }
+    .carousel-item:hover {
+      border-color: var(--purple);
+      box-shadow: 0 6px 24px var(--purple-glow);
+    }
+    .carousel-item img {
+      width: 100px;
+      height: 100px;
+      object-fit: contain;
+      background: #0d0d18;
+      border-radius: 10px;
+      padding: 0.5rem;
+    }
+    .carousel-item h4 {
+      font-family: "Orbitron", sans-serif;
+      font-size: 0.72rem;
+      font-weight: 700;
+      color: var(--text);
+      text-align: center;
+      line-height: 1.3;
+    }
+    .carousel-item p {
+      font-family: "Orbitron", sans-serif;
+      font-size: 0.82rem;
+      font-weight: 900;
+      color: var(--purple);
+    }
+
     /* ── MOBILE ── */
     @media (max-width: 600px) {
       nav { padding: 0.75rem 1rem; }
       .nav-links { gap: 1rem; }
       .nav-links a { font-size: 0.8rem; }
     }
+
   </style>
 </head>
 <body>
 
   <nav>
-    <a href="#" class="nav-logo">TecnoCell</a>
+    <a href="index.html" class="nav-logo">TecnoCell</a>
     <ul class="nav-links">
-      <li><a href="#servicios">Servicios</a></li>
-      <li><a href="#contacto">Contacto</a></li>
+      <li><a href="index.html">Inicio</a></li>
+      <li><a href="index.html#servicios">Servicios</a></li>
+      <li><a href="productos.html" class="active">Productos</a></li>
+      <li><a href="index.html#contacto">Contacto</a></li>
     </ul>
   </nav>
 
@@ -302,6 +372,17 @@
 
   <div class="divider"></div>
 
+  <!-- CARRUSEL DE PRODUCTOS -->
+  <section class="carousel-section">
+    <h2 class="section-title">Nuestros <span>Productos</span></h2>
+    <p class="section-sub">Accesorios y repuestos disponibles en tienda</p>
+    <div class="carousel-wrapper">
+      <div class="carousel-track" id="carousel-track"></div>
+    </div>
+  </section>
+
+  <div class="divider"></div>
+
   <!-- CONTACTO -->
   <section class="contact" id="contacto">
     <h2 class="section-title">¿Dónde <span>encontrarnos</span>?</h2>
@@ -326,8 +407,58 @@
   </section>
 
   <footer>
-    &copy; 2025 <span>TecnoCell Reparaciones</span> · Todos los derechos reservados
+    &copy; 2026 <span>TecnoCell Reparaciones</span> · Todos los derechos reservados | Desarrollado por: ramosjoaquinariel@gmail.com
   </footer>
+  <script>
+  // ── Datos de productos (sincronizados con productos.html) ──
+  const PRODUCTOS = [
+    { img: "imagenes/cableusTipoC.png",        nombre: "Cable USB-C a USB-C",       precio: "$3.500" },
+    { img: "imagenes/auricularesManosLibres.png", nombre: "Auriculares manos libres", precio: "$3.000" },
+    { img: "imagenes/cablemicrousb.png",        nombre: "Cable Micro-USB",            precio: "$2.000" },
+    { img: "imagenes/cargadorunico.png",        nombre: "Cargador Único",             precio: "$3.500" },
+    { img: "imagenes/cabletipoC.png",           nombre: "Cable tipo-C",               precio: "$2.000" },
+    { img: "imagenes/cablelighning.png",        nombre: "Cable tipo Lightning",       precio: "$2.500" },
+  ];
+
+  (function initCarousel() {
+    const track = document.getElementById("carousel-track");
+
+    function crearItem(p) {
+      const div = document.createElement("div");
+      div.className = "carousel-item";
+      div.innerHTML = `
+        <img src="${p.img}" alt="${p.nombre}" loading="lazy">
+        <h4>${p.nombre}</h4>
+        <p>${p.precio}</p>
+      `;
+      return div;
+    }
+
+    // Duplicamos para el loop infinito
+    [...PRODUCTOS, ...PRODUCTOS, ...PRODUCTOS].forEach(p => track.appendChild(crearItem(p)));
+
+    let pos = 0;
+    const SPEED = 0.55;   // px por frame — más bajo = más lento
+    let paused = false;
+    let animId;
+
+    function animate() {
+      if (!paused) {
+        pos += SPEED;
+        // La mitad del track (un set completo) para el loop
+        const halfWidth = track.scrollWidth / 3;
+        if (pos >= halfWidth) pos = 0;
+        track.style.transform = `translateX(-${pos}px)`;
+      }
+      animId = requestAnimationFrame(animate);
+    }
+
+    animate();
+
+    track.addEventListener("mouseenter", () => paused = true);
+    track.addEventListener("mouseleave", () => paused = false);
+  })();
+  </script>
 
 </body>
 </html>
